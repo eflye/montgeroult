@@ -67,3 +67,17 @@ export async function checkOrgAccess(
 
   return roleHierarchy[member.role] >= roleHierarchy[minimumRole];
 }
+
+/**
+ * Vérifie si un rôle a la permission requise
+ */
+export function hasPermission(userRole: Role, minimumRole: Role): boolean {
+  const roleHierarchy: Record<Role, number> = {
+    VIEWER: 1,
+    EDITOR: 2,
+    ADMIN: 3,
+    OWNER: 4,
+  };
+
+  return roleHierarchy[userRole] >= roleHierarchy[minimumRole];
+}

@@ -7,7 +7,7 @@ import { OrgSidebar } from "@/components/org/org-sidebar";
 
 interface OrgLayoutProps {
   children: ReactNode;
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 }
 
 export default async function OrgLayout({ children, params }: OrgLayoutProps) {
@@ -17,11 +17,13 @@ export default async function OrgLayout({ children, params }: OrgLayoutProps) {
     redirect("/auth/signin");
   }
 
+  const { slug } = await params;
+
   const member = await prisma.member.findFirst({
     where: {
       userId: session.user.id,
       organization: {
-        slug: params.slug,
+        slug,
       },
     },
     include: {

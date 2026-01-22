@@ -173,8 +173,9 @@ model Post {
   // Categorization
   categories     Category[]
   
-  // Metadata
+  // Metadata & Analytics
   views          Int          @default(0)
+  viewsHistory   ViewHistory[]
   
   createdAt      DateTime     @default(now())
   updatedAt      DateTime     @updatedAt
@@ -363,4 +364,38 @@ model Attachment {
   @@index([postId])
   @@index([eventId])
   @@index([placeId])
+}
+// ============================================
+// ANALYTICS MODELS
+// ============================================
+
+enum ContentType {
+  POST
+  EVENT
+  PLACE
+  ALERT
+}
+
+model ViewHistory {
+  id          String      @id @default(cuid())
+  contentType ContentType
+  contentId   String
+  
+  // Viewer info (optional, can be anonymous)
+  userId      String?
+  ipAddress   String?
+  userAgent   String?
+  
+  // Organization context
+  organizationId String
+  
+  // Relations (optional, for easier queries)
+  post        Post?       @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  
+  // Timestamps
+  viewedAt    DateTime    @default(now())
+
+  @@index([contentType, contentId])
+  @@index([organizationId, viewedAt])
+  @@index([userId, viewedAt])
 }
